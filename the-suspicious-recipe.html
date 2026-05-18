@@ -1,0 +1,2605 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Suspicious Recipe 🍳</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+    <style>
+      /* =============================================
+   RESET & CSS VARIABLES (NEON DARK THEME)
+============================================= */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --ink: #0b0817;
+        --void: #10091f;
+        --dusk: #170f2e;
+        --cave: #1e1540;
+        --mist: #261c52;
+        --card: rgba(22, 16, 48, 0.96);
+        --p400: #7c3aed;
+        --p300: #9d5eff;
+        --p200: #c084fc;
+        --p100: #e9d5ff;
+        --gold: #d97706;
+        --gold2: #f59e0b;
+        --gold3: #fcd34d;
+        --ember: #dc2626;
+        --rose: #f43f5e;
+        --sage: #10b981;
+        --ice: #06b6d4;
+        --text: #ede9fe;
+        --dim: #a78bfa;
+        --muted: #6d5fa0;
+        --bdr: rgba(167, 139, 250, 0.2);
+        --bdr2: rgba(245, 158, 11, 0.25);
+        --r: 16px;
+        --r2: 10px;
+        --glow: 0 0 40px rgba(124, 58, 237, 0.25);
+        --glow2: 0 0 30px rgba(245, 158, 11, 0.2);
+        --ease: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "Crimson Text", Georgia, serif;
+        background: var(--ink);
+        color: var(--text);
+        min-height: 100vh;
+        overflow-x: hidden;
+        font-size: 18px;
+        line-height: 1.65;
+      }
+
+      /* Mesh background */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(ellipse 70% 90% at 10% 30%, rgba(109, 40, 217, 0.14) 0%, transparent 55%), radial-gradient(ellipse 60% 70% at 90% 70%, rgba(219, 39, 119, 0.08) 0%, transparent 55%),
+          radial-gradient(ellipse 50% 60% at 50% 110%, rgba(6, 182, 212, 0.05) 0%, transparent 50%),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* =============================================
+   PARTICLES & WATERMARK
+============================================= */
+      #particles {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        overflow: hidden;
+      }
+      .particle {
+        position: absolute;
+        opacity: 0;
+        animation: rise linear infinite;
+        user-select: none;
+        filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.7));
+      }
+      @keyframes rise {
+        0% {
+          transform: translateY(105vh) rotate(0deg);
+          opacity: 0;
+        }
+        8% {
+          opacity: 0.55;
+        }
+        92% {
+          opacity: 0.25;
+        }
+        100% {
+          transform: translateY(-10vh) rotate(720deg);
+          opacity: 0;
+        }
+      }
+
+      .watermark {
+        position: fixed;
+        bottom: 12px;
+        right: 16px;
+        text-align: right;
+        color: var(--text);
+        opacity: 0.3;
+        font-size: 0.75rem;
+        z-index: 9999;
+        pointer-events: none;
+        line-height: 1.4;
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+
+      /* =============================================
+   SCREEN MANAGEMENT
+============================================= */
+      .screen {
+        display: none;
+        min-height: 100vh;
+        position: relative;
+        z-index: 2;
+        flex-direction: column;
+      }
+      .screen.active {
+        display: flex;
+      }
+
+      /* =============================================
+   BUTTONS
+============================================= */
+      button {
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--p400), var(--rose));
+        color: #fff;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        font-family: "Cinzel", serif;
+        letter-spacing: 0.8px;
+        transition: var(--ease);
+        width: 100%;
+        box-shadow: 0 4px 24px rgba(124, 58, 237, 0.45);
+      }
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 32px rgba(124, 58, 237, 0.65);
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        color: var(--gold2);
+        border: 1px solid rgba(245, 158, 11, 0.5);
+        padding: 12px 24px;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-family: "Cinzel", serif;
+        letter-spacing: 0.5px;
+        transition: var(--ease);
+        width: 100%;
+      }
+      .btn-secondary:hover {
+        background: rgba(245, 158, 11, 0.1);
+        transform: translateY(-2px);
+      }
+
+      .btn-back {
+        background: transparent;
+        border: 1px solid var(--bdr);
+        color: var(--p200);
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        transition: var(--ease);
+      }
+      .btn-back:hover {
+        background: rgba(124, 58, 237, 0.2);
+        border-color: var(--p300);
+      }
+
+      .btn-logout {
+        background: transparent;
+        border: 1px solid rgba(220, 38, 38, 0.35);
+        color: #fca5a5;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        transition: var(--ease);
+      }
+      .btn-logout:hover {
+        background: rgba(220, 38, 38, 0.15);
+      }
+
+      .btn-quit {
+        background: rgba(220, 38, 38, 0.1);
+        border: 1px solid rgba(220, 38, 38, 0.3);
+        color: #fca5a5;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        transition: var(--ease);
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+      }
+      .btn-quit:hover {
+        background: rgba(220, 38, 38, 0.25);
+        color: #fecaca;
+        transform: scale(1.05);
+      }
+
+      /* =============================================
+   SHARED HEADER
+============================================= */
+      .game-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 24px;
+        background: rgba(11, 8, 23, 0.85);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--bdr);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      /* =============================================
+   LOGIN SCREEN
+============================================= */
+      #screen-login {
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .login-wrapper {
+        width: 100%;
+        max-width: 440px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .login-logo {
+        text-align: center;
+        padding: 0 0 8px;
+      }
+
+      .logo-cauldron {
+        font-size: 4.5rem;
+        display: block;
+        animation: cauldron 3s ease-in-out infinite;
+        filter: drop-shadow(0 0 24px rgba(245, 158, 11, 0.9)) drop-shadow(0 0 8px rgba(124, 58, 237, 0.7));
+      }
+      @keyframes cauldron {
+        0%,
+        100% {
+          transform: rotate(-6deg) scale(1);
+        }
+        50% {
+          transform: rotate(6deg) scale(1.08);
+        }
+      }
+
+      .logo-title {
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+        font-size: clamp(1.3rem, 5vw, 1.9rem);
+        background: linear-gradient(135deg, var(--gold3), var(--gold2), var(--rose), var(--p200));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 10px 0 6px;
+        line-height: 1.2;
+      }
+      .logo-sub {
+        font-family: "IM Fell English", serif;
+        font-style: italic;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .auth-card {
+        background: var(--card);
+        border: 1px solid var(--bdr);
+        border-radius: var(--r);
+        padding: 28px 28px 24px;
+        box-shadow: var(--glow), var(--glow2);
+      }
+      .auth-card h2 {
+        font-family: "Cinzel", serif;
+        color: var(--gold2);
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+        font-weight: 600;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-bottom: 6px;
+        letter-spacing: 0.8px;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 11px 15px;
+        background: rgba(124, 58, 237, 0.1);
+        border: 1px solid var(--bdr);
+        color: var(--text);
+        border-radius: var(--r2);
+        font-size: 1rem;
+        font-family: inherit;
+        outline: none;
+        transition: var(--ease);
+      }
+      .form-group input:focus {
+        border-color: var(--p300);
+        background: rgba(124, 58, 237, 0.18);
+        box-shadow: 0 0 0 3px rgba(157, 94, 255, 0.18);
+      }
+      .form-group input::placeholder {
+        color: var(--muted);
+        opacity: 0.7;
+      }
+
+      .char-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .char-opt {
+        background: rgba(124, 58, 237, 0.08);
+        border: 2px solid var(--bdr);
+        border-radius: 12px;
+        padding: 12px 6px;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--ease);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+      .char-opt:hover {
+        border-color: var(--p300);
+        background: rgba(124, 58, 237, 0.18);
+      }
+      .char-opt.active {
+        border-color: var(--gold2);
+        background: rgba(245, 158, 11, 0.12);
+        box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+      }
+      .char-emoji {
+        font-size: 2rem;
+      }
+      .char-label {
+        font-size: 0.7rem;
+        color: var(--muted);
+        line-height: 1.2;
+      }
+
+      .switch-link {
+        text-align: center;
+        margin-top: 14px;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+      .switch-link a {
+        color: var(--gold2);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .switch-link a:hover {
+        text-decoration: underline;
+      }
+
+      .auth-error {
+        background: rgba(220, 38, 38, 0.12);
+        border: 1px solid rgba(220, 38, 38, 0.35);
+        border-radius: 8px;
+        color: #fca5a5;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+        display: none;
+        margin-top: 8px;
+      }
+      .auth-error.show {
+        display: block;
+      }
+
+      .guest-btn {
+        text-align: center;
+        padding: 6px 0 0;
+      }
+      .guest-btn a {
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-decoration: none;
+        font-style: italic;
+        transition: var(--ease);
+      }
+      .guest-btn a:hover {
+        color: var(--dim);
+      }
+
+      /* =============================================
+   MAIN MENU
+============================================= */
+      .player-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .player-avatar-sm {
+        font-size: 1.8rem;
+      }
+      .player-name-sm {
+        font-family: "Cinzel", serif;
+        font-size: 0.95rem;
+        color: var(--gold2);
+        display: block;
+      }
+      .player-score-sm {
+        font-size: 0.78rem;
+        color: var(--muted);
+        display: block;
+      }
+
+      .menu-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 36px 20px 40px;
+        gap: 36px;
+        max-width: 780px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .menu-title-area {
+        text-align: center;
+      }
+
+      .menu-deco {
+        font-size: 2rem;
+        letter-spacing: 10px;
+        filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.9));
+        animation: deco-float 4s ease-in-out infinite;
+        display: block;
+      }
+      @keyframes deco-float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+
+      .menu-title {
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+        font-size: clamp(1.8rem, 6vw, 2.8rem);
+        background: linear-gradient(135deg, var(--gold3) 0%, var(--gold2) 40%, var(--rose) 80%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin: 12px 0 14px;
+        line-height: 1.15;
+      }
+      .menu-lore {
+        color: var(--muted);
+        font-size: 0.97rem;
+        max-width: 460px;
+        margin: 0 auto;
+        font-style: italic;
+        line-height: 1.7;
+      }
+
+      .menu-btns {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        width: 100%;
+        max-width: 320px;
+      }
+      .btn-menu-item {
+        background: var(--card);
+        border: 1px solid var(--bdr);
+        color: var(--text);
+        padding: 15px 22px;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-family: "Cinzel", serif;
+        letter-spacing: 0.5px;
+        transition: var(--ease);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        cursor: pointer;
+      }
+      .btn-menu-item:hover {
+        border-color: var(--p300);
+        background: rgba(124, 58, 237, 0.18);
+        transform: translateX(5px);
+      }
+      .btn-menu-item.hero {
+        background: linear-gradient(135deg, var(--p400), var(--rose));
+        border: none;
+        box-shadow: 0 4px 22px rgba(124, 58, 237, 0.45);
+      }
+      .btn-menu-item.hero:hover {
+        transform: translateX(5px) translateY(-2px);
+        box-shadow: 0 8px 32px rgba(124, 58, 237, 0.6);
+      }
+
+      .villain-teaser {
+        width: 100%;
+        max-width: 480px;
+      }
+      .villain-box {
+        background: rgba(220, 38, 38, 0.07);
+        border: 1px solid rgba(220, 38, 38, 0.22);
+        border-radius: var(--r);
+        padding: 18px;
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .villain-face {
+        font-size: 3rem;
+        flex-shrink: 0;
+        animation: villain-bob 2s ease-in-out infinite;
+      }
+      @keyframes villain-bob {
+        0%,
+        100% {
+          transform: rotate(-3deg);
+        }
+        50% {
+          transform: rotate(3deg) translateY(-4px);
+        }
+      }
+      .villain-words {
+        color: #fca5a5;
+        font-style: italic;
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+      .villain-sig {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 6px;
+        font-style: normal;
+      }
+
+      /* =============================================
+   DIFFICULTY SELECT
+============================================= */
+      .diff-main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 28px 20px 40px;
+        gap: 22px;
+      }
+      .diff-intro {
+        color: var(--muted);
+        font-style: italic;
+        text-align: center;
+        font-size: 0.97rem;
+      }
+
+      .diff-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+        gap: 18px;
+        width: 100%;
+        max-width: 860px;
+      }
+      .diff-card {
+        background: var(--card);
+        border-radius: var(--r);
+        padding: 26px 22px;
+        cursor: pointer;
+        border: 1px solid var(--bdr);
+        transition: var(--ease);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+      .diff-card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 3px;
+        border-radius: var(--r) var(--r) 0 0;
+      }
+      .diff-card.easy::before {
+        background: linear-gradient(90deg, #10b981, #34d399);
+      }
+      .diff-card.medium::before {
+        background: linear-gradient(90deg, #f59e0b, #fcd34d);
+      }
+      .diff-card.hard::before {
+        background: linear-gradient(90deg, #ef4444, #f97316);
+      }
+
+      .diff-card:hover {
+        transform: translateY(-7px);
+      }
+      .diff-card.easy:hover {
+        border-color: rgba(16, 185, 129, 0.5);
+        box-shadow: 0 16px 40px rgba(16, 185, 129, 0.15);
+      }
+      .diff-card.medium:hover {
+        border-color: rgba(245, 158, 11, 0.5);
+        box-shadow: 0 16px 40px rgba(245, 158, 11, 0.15);
+      }
+      .diff-card.hard:hover {
+        border-color: rgba(239, 68, 68, 0.5);
+        box-shadow: 0 16px 40px rgba(239, 68, 68, 0.15);
+      }
+
+      .diff-icon {
+        font-size: 2.8rem;
+      }
+      .diff-name {
+        font-family: "Cinzel", serif;
+        font-size: 1.25rem;
+        color: var(--text);
+      }
+      .diff-badge {
+        display: inline-block;
+        padding: 3px 12px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        width: fit-content;
+        letter-spacing: 0.8px;
+        font-weight: 600;
+      }
+      .diff-card.easy .diff-badge {
+        background: rgba(16, 185, 129, 0.18);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+      .diff-card.medium .diff-badge {
+        background: rgba(245, 158, 11, 0.18);
+        color: #fcd34d;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+      }
+      .diff-card.hard .diff-badge {
+        background: rgba(239, 68, 68, 0.18);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.35);
+      }
+
+      .diff-desc {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .diff-skills {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .diff-skills li {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .diff-footer {
+        font-size: 0.78rem;
+        color: var(--muted);
+        border-top: 1px solid var(--bdr);
+        padding-top: 10px;
+        margin-top: 4px;
+        letter-spacing: 0.5px;
+      }
+
+      /* =============================================
+   GAME SCREEN – HUD
+============================================= */
+      .hud {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+      }
+      .hud-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .hud-hearts {
+        font-size: 1.35rem;
+        letter-spacing: 2px;
+      }
+      .hud-center {
+        text-align: center;
+      }
+      .hud-stage {
+        font-family: "Cinzel", serif;
+        font-size: 0.78rem;
+        color: var(--muted);
+        display: block;
+        margin-bottom: 2px;
+      }
+      .hud-q {
+        font-family: "Cinzel", serif;
+        font-size: 0.95rem;
+        color: var(--dim);
+      }
+      .hud-score {
+        text-align: right;
+        font-family: "Cinzel", serif;
+        font-size: 1rem;
+        color: var(--gold2);
+      }
+      .hud-score span {
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      /* Timer bar */
+      .timer-wrap {
+        padding: 8px 24px 8px;
+        background: rgba(220, 38, 38, 0.07);
+        border-bottom: 1px solid rgba(220, 38, 38, 0.18);
+        align-items: center;
+        gap: 12px;
+      }
+      .timer-track {
+        flex: 1;
+        height: 9px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 5px;
+        overflow: hidden;
+      }
+      .timer-fill {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, #10b981, #f59e0b);
+        border-radius: 5px;
+        transition: width 1s linear;
+      }
+      .timer-fill.danger {
+        background: linear-gradient(90deg, #ef4444, #f97316) !important;
+      }
+      .timer-num {
+        font-family: "Cinzel", serif;
+        font-size: 1rem;
+        color: var(--rose);
+        font-weight: 700;
+        min-width: 34px;
+        text-align: right;
+      }
+
+      /* Story box */
+      .story-wrap {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 20px;
+        background: rgba(220, 38, 38, 0.05);
+        border-bottom: 1px solid rgba(220, 38, 38, 0.15);
+      }
+      .story-villain-face {
+        font-size: 2rem;
+        flex-shrink: 0;
+      }
+      .story-words {
+        font-style: italic;
+        color: #fca5a5;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        padding-top: 3px;
+      }
+
+      /* Game content */
+      .game-content {
+        flex: 1;
+        padding: 18px 16px 24px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        overflow-y: auto;
+      }
+      .recipe-card {
+        background: var(--card);
+        border: 1px solid var(--bdr);
+        border-radius: var(--r);
+        width: 100%;
+        max-width: 680px;
+        overflow: hidden;
+        box-shadow: var(--glow);
+      }
+
+      .recipe-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px 22px;
+        background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(109, 40, 217, 0.08));
+        border-bottom: 1px solid var(--bdr);
+      }
+      .recipe-icon-lg {
+        font-size: 2.6rem;
+      }
+      .recipe-name {
+        font-family: "Cinzel", serif;
+        font-size: 1.1rem;
+        color: var(--gold2);
+        flex: 1;
+        line-height: 1.3;
+      }
+      .diff-pill {
+        font-size: 0.72rem;
+        padding: 3px 10px;
+        border-radius: 50px;
+        background: rgba(124, 58, 237, 0.3);
+        color: var(--p200);
+        border: 1px solid var(--bdr);
+        white-space: nowrap;
+      }
+
+      .q-body {
+        padding: 18px 22px;
+      }
+      .q-task {
+        background: rgba(6, 182, 212, 0.09);
+        border: 1px solid rgba(6, 182, 212, 0.22);
+        border-radius: 8px;
+        padding: 11px 15px;
+        margin-bottom: 18px;
+        font-size: 0.92rem;
+        color: #67e8f9;
+        line-height: 1.55;
+      }
+      .q-context {
+        background: rgba(245, 158, 11, 0.07);
+        border-left: 3px solid var(--gold);
+        padding: 9px 14px;
+        margin-bottom: 16px;
+        border-radius: 0 8px 8px 0;
+        font-size: 0.88rem;
+        color: var(--muted);
+        font-style: italic;
+        line-height: 1.6;
+      }
+
+      /* Ingredient grid */
+      .ing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 9px;
+      }
+      .ing-item {
+        background: rgba(124, 58, 237, 0.08);
+        border: 1px solid var(--bdr);
+        border-radius: 9px;
+        padding: 12px 14px;
+        cursor: pointer;
+        transition: var(--ease);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+        line-height: 1.4;
+      }
+      .ing-item:hover {
+        background: rgba(124, 58, 237, 0.2);
+        border-color: var(--p300);
+        transform: translateY(-2px);
+      }
+      .ing-bullet {
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      .ing-item.is-correct {
+        background: rgba(16, 185, 129, 0.18) !important;
+        border-color: var(--sage) !important;
+        color: #6ee7b7 !important;
+        transform: none !important;
+      }
+      .ing-item.is-wrong {
+        background: rgba(244, 63, 94, 0.18) !important;
+        border-color: var(--rose) !important;
+        color: #fda4af !important;
+        transform: none !important;
+      }
+      .ing-item.is-reveal {
+        background: rgba(245, 158, 11, 0.14) !important;
+        border-color: var(--gold) !important;
+        color: var(--gold3) !important;
+      }
+      .ing-item.is-plain-wrong {
+        background: rgba(220, 38, 38, 0.1) !important;
+        border-color: rgba(220, 38, 38, 0.35) !important;
+        transform: none !important;
+      }
+
+      /* Options list */
+      .opts-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .opt-item {
+        background: rgba(124, 58, 237, 0.08);
+        border: 1px solid var(--bdr);
+        border-radius: 9px;
+        padding: 13px 15px;
+        cursor: pointer;
+        transition: var(--ease);
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 0.92rem;
+        line-height: 1.55;
+      }
+      .opt-item:hover {
+        background: rgba(124, 58, 237, 0.2);
+        border-color: var(--p300);
+        transform: translateX(4px);
+      }
+      .opt-letter {
+        background: var(--cave);
+        color: var(--p200);
+        border: 1px solid var(--bdr);
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Cinzel", serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .opt-item.is-correct {
+        background: rgba(16, 185, 129, 0.18) !important;
+        border-color: var(--sage) !important;
+        transform: none !important;
+      }
+      .opt-item.is-correct .opt-letter {
+        background: rgba(16, 185, 129, 0.3);
+        border-color: var(--sage);
+        color: #6ee7b7;
+      }
+      .opt-item.is-wrong {
+        background: rgba(244, 63, 94, 0.15) !important;
+        border-color: rgba(244, 63, 94, 0.4) !important;
+        transform: none !important;
+      }
+      .opt-item.is-wrong .opt-letter {
+        background: rgba(244, 63, 94, 0.25);
+        border-color: var(--rose);
+        color: #fda4af;
+      }
+      .opt-item.is-reveal {
+        background: rgba(16, 185, 129, 0.1) !important;
+        border-color: rgba(16, 185, 129, 0.4) !important;
+      }
+      .opt-item.is-reveal .opt-letter {
+        background: rgba(16, 185, 129, 0.2);
+        border-color: var(--sage);
+        color: #6ee7b7;
+      }
+
+      /* Feedback */
+      .feedback-wrap {
+        margin: 0 22px 22px;
+        border-radius: 12px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        animation: slide-in 0.35s ease-out;
+      }
+      @keyframes slide-in {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .feedback-wrap.correct {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+      }
+      .feedback-wrap.wrong {
+        background: rgba(244, 63, 94, 0.1);
+        border: 1px solid rgba(244, 63, 94, 0.3);
+      }
+
+      .fb-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .fb-icon {
+        font-size: 1.6rem;
+      }
+      .fb-title {
+        font-family: "Cinzel", serif;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      .correct .fb-title {
+        color: #6ee7b7;
+      }
+      .wrong .fb-title {
+        color: #fda4af;
+      }
+
+      .fb-explain {
+        font-size: 0.88rem;
+        color: var(--muted);
+        line-height: 1.65;
+        padding: 10px 13px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+      }
+      .fb-explain strong {
+        color: var(--text);
+      }
+
+      .btn-next {
+        background: linear-gradient(135deg, var(--p400), var(--rose));
+        color: #fff;
+        border: none;
+        padding: 11px 22px;
+        border-radius: 50px;
+        font-size: 0.95rem;
+        font-family: "Cinzel", serif;
+        cursor: pointer;
+        transition: var(--ease);
+        align-self: flex-end;
+        letter-spacing: 0.5px;
+      }
+      .btn-next:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+      }
+
+      /* =============================================
+   SCORE POPUP
+============================================= */
+      .score-popup {
+        position: fixed;
+        font-family: "Cinzel", serif;
+        font-size: 1.6rem;
+        color: var(--gold3);
+        font-weight: 700;
+        pointer-events: none;
+        z-index: 999;
+        text-shadow: 0 0 12px rgba(245, 158, 11, 0.8);
+        animation: score-float 1.2s ease-out forwards;
+      }
+      @keyframes score-float {
+        0% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        80% {
+          opacity: 0.8;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-70px) scale(1.3);
+        }
+      }
+
+      /* =============================================
+   RESULT SCREENS
+============================================= */
+      .result-wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+      }
+      .result-card {
+        background: var(--card);
+        border-radius: var(--r);
+        padding: 44px 36px;
+        text-align: center;
+        max-width: 460px;
+        width: 100%;
+        animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      @keyframes pop-in {
+        from {
+          opacity: 0;
+          transform: scale(0.75);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .result-card.gameover {
+        border: 1px solid rgba(220, 38, 38, 0.4);
+        box-shadow: 0 0 50px rgba(220, 38, 38, 0.18);
+      }
+      .result-card.victory {
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        box-shadow: 0 0 50px rgba(245, 158, 11, 0.22);
+      }
+
+      .result-big-icon {
+        font-size: 5.5rem;
+        display: block;
+        margin-bottom: 14px;
+      }
+      .result-card h2 {
+        font-family: "Cinzel", serif;
+        font-size: 1.75rem;
+        color: var(--gold2);
+        margin-bottom: 8px;
+      }
+      .result-card p {
+        color: var(--muted);
+        font-style: italic;
+        margin-bottom: 20px;
+        font-size: 0.97rem;
+      }
+      .result-stars {
+        font-size: 2.2rem;
+        letter-spacing: 5px;
+        margin-bottom: 14px;
+        display: block;
+      }
+      .result-score-label {
+        font-size: 0.78rem;
+        color: var(--muted);
+        letter-spacing: 1.5px;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .result-score-num {
+        font-family: "Cinzel", serif;
+        font-size: 2.8rem;
+        font-weight: 700;
+        color: var(--gold3);
+        margin-bottom: 28px;
+        display: block;
+      }
+      .result-stats {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        margin-bottom: 28px;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .result-stat strong {
+        display: block;
+        color: var(--text);
+        font-family: "Cinzel", serif;
+        font-size: 1.1rem;
+      }
+      .result-btns {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+
+      /* =============================================
+   MODAL
+============================================= */
+      .modal-bg {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(5px);
+        z-index: 2000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .modal-bg.open {
+        display: flex;
+      }
+      .modal-box {
+        background: var(--dusk);
+        border: 1px solid var(--bdr);
+        border-radius: var(--r);
+        padding: 28px 28px 24px;
+        max-width: 540px;
+        width: 100%;
+        max-height: 88vh;
+        overflow-y: auto;
+        position: relative;
+        box-shadow: var(--glow);
+        animation: slide-in 0.3s ease-out;
+      }
+      .modal-box h2 {
+        font-family: "Cinzel", serif;
+        color: var(--gold2);
+        font-size: 1.2rem;
+        margin-bottom: 18px;
+      }
+      .modal-close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--bdr);
+        color: var(--muted);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: var(--ease);
+      }
+      .modal-close:hover {
+        background: rgba(220, 38, 38, 0.2);
+        color: #fca5a5;
+      }
+
+      .htp-section {
+        background: rgba(124, 58, 237, 0.08);
+        border: 1px solid var(--bdr);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+      }
+      .htp-section h3 {
+        font-family: "Cinzel", serif;
+        color: var(--p200);
+        font-size: 0.95rem;
+        margin-bottom: 5px;
+      }
+      .htp-section p {
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.6;
+      }
+
+      .lb-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+      .lb-table th {
+        padding: 9px 12px;
+        text-align: left;
+        font-family: "Cinzel", serif;
+        font-size: 0.7rem;
+        color: var(--muted);
+        letter-spacing: 1px;
+        border-bottom: 1px solid var(--bdr);
+      }
+      .lb-table td {
+        padding: 11px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        font-size: 0.9rem;
+      }
+      .lb-table tr:hover td {
+        background: rgba(124, 58, 237, 0.07);
+      }
+      .lb-table .me td {
+        color: var(--gold2);
+      }
+      .lb-empty {
+        text-align: center;
+        padding: 24px;
+        color: var(--muted);
+        font-style: italic;
+        font-size: 0.9rem;
+      }
+
+      /* =============================================
+   RESPONSIVE & ANIMASI UX
+============================================= */
+      @media (max-width: 640px) {
+        body {
+          font-size: 16px;
+        }
+        .auth-card {
+          padding: 22px 18px 18px;
+        }
+        .char-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .menu-main {
+          padding: 24px 16px 32px;
+          gap: 26px;
+        }
+        .menu-title {
+          font-size: 1.65rem;
+        }
+        .diff-grid {
+          grid-template-columns: 1fr;
+        }
+        .game-header {
+          padding: 11px 16px;
+        }
+        .hud-hearts {
+          font-size: 1.1rem;
+        }
+        .recipe-head {
+          padding: 14px 16px;
+          gap: 10px;
+        }
+        .recipe-icon-lg {
+          font-size: 1.9rem;
+        }
+        .recipe-name {
+          font-size: 0.95rem;
+        }
+        .q-body {
+          padding: 14px 16px;
+        }
+        .ing-grid {
+          grid-template-columns: 1fr;
+        }
+        .feedback-wrap {
+          margin: 0 16px 16px;
+        }
+        .btn-next {
+          align-self: stretch;
+          text-align: center;
+        }
+        .result-card {
+          padding: 32px 22px;
+        }
+        .result-score-num {
+          font-size: 2.2rem;
+        }
+        .villain-box {
+          flex-direction: column;
+        }
+        .modal-box {
+          padding: 22px 18px 18px;
+        }
+        .timer-wrap {
+          padding: 7px 16px;
+        }
+        .btn-quit {
+          padding: 4px 8px;
+          font-size: 0.7rem;
+        }
+      }
+      @media (max-width: 360px) {
+        .char-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .hud-hearts {
+          font-size: 0.95rem;
+          letter-spacing: 0;
+        }
+        .hud-score span {
+          font-size: 1rem;
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20%,
+        60% {
+          transform: translateX(-10px) rotate(-1deg);
+        }
+        40%,
+        80% {
+          transform: translateX(10px) rotate(1deg);
+        }
+      }
+      .shake-effect {
+        animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        border: 1px solid var(--rose);
+        box-shadow: 0 0 15px rgba(244, 63, 94, 0.3);
+      }
+
+      @keyframes pulse-danger {
+        0%,
+        100% {
+          opacity: 1;
+          box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+        }
+        50% {
+          opacity: 0.6;
+          box-shadow: 0 0 25px rgba(239, 68, 68, 0.5);
+        }
+      }
+      .timer-fill.danger {
+        background: linear-gradient(90deg, #ef4444, #991b1b) !important;
+        animation: pulse-danger 0.5s infinite;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Floating particles -->
+    <div id="particles"></div>
+
+    <!-- Watermark Pribadi -->
+    <div class="watermark">
+      Muhammad Wildan Nurdani<br />
+      2505181056
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SCREEN: LOGIN
+══════════════════════════════════════════ -->
+    <div id="screen-login" class="screen active">
+      <div class="login-wrapper">
+        <div class="login-logo">
+          <span class="logo-cauldron">🧪</span>
+          <h1 class="logo-title">The Suspicious Recipe</h1>
+          <p class="logo-sub">An English Learning RPG Adventure</p>
+        </div>
+
+        <!-- Login form -->
+        <div id="form-login" class="auth-card">
+          <h2>⚔️ Welcome, Chef!</h2>
+          <div class="form-group">
+            <label>USERNAME</label>
+            <input type="text" id="l-user" placeholder="Your chef name..." autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label>PASSWORD</label>
+            <input type="password" id="l-pass" placeholder="Secret password..." autocomplete="current-password" />
+          </div>
+          <button class="btn-primary" onclick="doLogin()">Enter the Kitchen 🍳</button>
+          <div id="l-err" class="auth-error"></div>
+          <div class="switch-link">New here? <a href="#" onclick="showForm('register')">Create Account</a></div>
+        </div>
+
+        <!-- Register form -->
+        <div id="form-register" class="auth-card" style="display: none">
+          <h2>✨ Join the Quest!</h2>
+          <div class="form-group">
+            <label>CHEF NAME</label>
+            <input type="text" id="r-user" placeholder="Your chef name..." autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label>PASSWORD</label>
+            <input type="password" id="r-pass" placeholder="Create password..." autocomplete="new-password" />
+          </div>
+          <div class="form-group">
+            <label>CHOOSE YOUR CHARACTER</label>
+            <div class="char-grid">
+              <div class="char-opt active" data-char="aurora" onclick="pickChar(this)">
+                <span class="char-emoji">👩‍🍳</span>
+                <span class="char-label">Chef Aurora</span>
+              </div>
+              <div class="char-opt" data-char="rex" onclick="pickChar(this)">
+                <span class="char-emoji">👨‍🍳</span>
+                <span class="char-label">Chef Rex</span>
+              </div>
+              <div class="char-opt" data-char="luna" onclick="pickChar(this)">
+                <span class="char-emoji">🧙‍♀️</span>
+                <span class="char-label">Witch Luna</span>
+              </div>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="doRegister()">Begin Your Quest! ⚡</button>
+          <div id="r-err" class="auth-error"></div>
+          <div class="switch-link">Have an account? <a href="#" onclick="showForm('login')">Sign In</a></div>
+        </div>
+
+        <div class="guest-btn">
+          <a href="#" onclick="playAsGuest()">⚡ Continue as Guest (no save)</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SCREEN: MAIN MENU
+══════════════════════════════════════════ -->
+    <div id="screen-menu" class="screen">
+      <header class="game-header">
+        <div class="player-info">
+          <span class="player-avatar-sm" id="m-avatar">👩‍🍳</span>
+          <div>
+            <span class="player-name-sm" id="m-name">Chef Aurora</span>
+            <span class="player-score-sm">Total Score: <b id="m-score">0</b></span>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">Logout</button>
+      </header>
+
+      <main class="menu-main">
+        <div class="menu-title-area">
+          <span class="menu-deco">⚗️ 🍳 🔮</span>
+          <h1 class="menu-title">The Suspicious Recipe</h1>
+          <p class="menu-lore">
+            The sinister Chef Malvora has cursed every recipe in the Culinary Kingdom!<br />
+            Only a true English-speaking chef can spot his evil mistakes and save the day.
+          </p>
+        </div>
+
+        <nav class="menu-btns">
+          <button class="btn-menu-item hero" onclick="go('screen-difficulty')">⚔️ Start Adventure</button>
+          <button class="btn-menu-item" onclick="showModal('howtoplay')">📖 How to Play</button>
+          <button class="btn-menu-item" onclick="showModal('leaderboard')">🏆 Leaderboard</button>
+        </nav>
+
+        <div class="villain-teaser">
+          <div class="villain-box">
+            <span class="villain-face">🧙‍♂️</span>
+            <div>
+              <p class="villain-words">"Mwahahaha! My corrupted recipes shall ruin every kitchen in the kingdom! No mere chef can detect my devious ingredient swaps and grammar traps!"</p>
+              <span class="villain-sig">— Chef Malvora, Dark Culinary Sorcerer</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SCREEN: DIFFICULTY SELECT
+══════════════════════════════════════════ -->
+    <div id="screen-difficulty" class="screen">
+      <header class="game-header">
+        <button class="btn-back" onclick="go('screen-menu')">← Back</button>
+        <h2 style="font-family: &quot;Cinzel&quot;, serif; font-size: 1rem; color: var(--gold2)">Choose Your Challenge</h2>
+        <div></div>
+      </header>
+
+      <main class="diff-main">
+        <p class="diff-intro">How bold are you, Chef? Each difficulty tests different English skills!</p>
+        <div class="diff-grid">
+          <div class="diff-card easy" onclick="startGame('easy')">
+            <div class="diff-icon">🥄</div>
+            <div class="diff-name">Apprentice</div>
+            <div class="diff-badge">EASY</div>
+            <p class="diff-desc">Find the wrong ingredient hidden in these tampered recipes!</p>
+            <ul class="diff-skills">
+              <li>🍎 Food vocabulary in English</li>
+              <li>🔍 Ingredient identification</li>
+              <li>✨ No time pressure</li>
+              <li>💡 Helpful explanations</li>
+            </ul>
+            <div class="diff-footer">3 Recipes · 3 Lives · 100 pts/question</div>
+          </div>
+
+          <div class="diff-card medium" onclick="startGame('medium')">
+            <div class="diff-icon">🔪</div>
+            <div class="diff-name">Journeyman</div>
+            <div class="diff-badge">MEDIUM</div>
+            <p class="diff-desc">Fix the corrupted cooking instructions using your grammar skills!</p>
+            <ul class="diff-skills">
+              <li>📝 Cooking verbs & grammar</li>
+              <li>🍳 Recipe instruction syntax</li>
+              <li>⚡ Moderate challenge</li>
+              <li>💡 Grammar explanations</li>
+            </ul>
+            <div class="diff-footer">4 Recipes · 3 Lives · 150 pts/question</div>
+          </div>
+
+          <div class="diff-card hard" onclick="startGame('hard')">
+            <div class="diff-icon">⚔️</div>
+            <div class="diff-name">Master Chef</div>
+            <div class="diff-badge">HARD</div>
+            <p class="diff-desc">Mixed errors everywhere! Solve them before time runs out!</p>
+            <ul class="diff-skills">
+              <li>🧩 Mixed error types</li>
+              <li>⏱️ 30-second timer per question</li>
+              <li>🏆 Maximum points</li>
+              <li>🎓 Advanced English skills</li>
+            </ul>
+            <div class="diff-footer">5 Recipes · 3 Lives · 200 pts/question</div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SCREEN: GAME
+══════════════════════════════════════════ -->
+    <div id="screen-game" class="screen">
+      <header class="game-header hud">
+        <div class="hud-left">
+          <button class="btn-quit" onclick="quitGame()">🚪 QUIT</button>
+          <div class="hud-hearts" id="hud-hearts">❤️❤️❤️</div>
+        </div>
+        <div class="hud-center">
+          <span class="hud-stage" id="hud-stage">APPRENTICE</span>
+          <span class="hud-q">Recipe <span id="hud-qnum">1</span> of <span id="hud-qtotal">3</span></span>
+        </div>
+        <div class="hud-score">⭐ <span id="hud-score">0</span></div>
+      </header>
+
+      <!-- Timer (hard mode only) -->
+      <div id="timer-wrap" class="timer-wrap" style="display: none; display: flex">
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+        <span class="timer-num" id="timer-num">30</span>
+      </div>
+
+      <!-- Villain dialogue -->
+      <div class="story-wrap">
+        <span class="story-villain-face">🧙‍♂️</span>
+        <p class="story-words" id="story-words">Loading challenge...</p>
+      </div>
+
+      <!-- Recipe card -->
+      <div class="game-content">
+        <div class="recipe-card" id="recipe-card">
+          <div class="recipe-head">
+            <span class="recipe-icon-lg" id="rec-icon">🍽️</span>
+            <span class="recipe-name" id="rec-name">Recipe</span>
+            <span class="diff-pill" id="rec-diff">Easy</span>
+          </div>
+          <div class="q-body" id="q-body"><!-- questions render here --></div>
+          <div class="feedback-wrap" id="fb-wrap" style="display: none"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SCREEN: GAME OVER
+══════════════════════════════════════════ -->
+    <div id="screen-gameover" class="screen">
+      <div class="result-wrap">
+        <div class="result-card gameover">
+          <span class="result-big-icon">💀</span>
+          <h2>Recipe Ruined!</h2>
+          <p>Chef Malvora's dark magic was too strong this time…</p>
+          <span class="result-score-label">SCORE THIS RUN</span>
+          <span class="result-score-num" id="go-score">0</span>
+          <div class="result-stats">
+            <div class="result-stat"><strong id="go-correct">0</strong>Correct</div>
+            <div class="result-stat"><strong id="go-wrong">0</strong>Wrong</div>
+          </div>
+          <div class="result-btns">
+            <button class="btn-primary" onclick="retryGame()">🔄 Try Again</button>
+            <button class="btn-secondary" onclick="go('screen-menu')">🏠 Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SCREEN: VICTORY
+══════════════════════════════════════════ -->
+    <div id="screen-victory" class="screen">
+      <div class="result-wrap">
+        <div class="result-card victory">
+          <span class="result-big-icon" id="v-icon">🏆</span>
+          <h2 id="v-title">Recipes Saved!</h2>
+          <p id="v-msg">You defeated Chef Malvora's evil corruption!</p>
+          <span class="result-stars" id="v-stars">⭐⭐⭐</span>
+          <span class="result-score-label">FINAL SCORE</span>
+          <span class="result-score-num" id="v-score">0</span>
+          <div class="result-stats">
+            <div class="result-stat"><strong id="v-correct">0</strong>Correct</div>
+            <div class="result-stat"><strong id="v-perfect">0</strong>Perfect</div>
+            <div class="result-stat"><strong id="v-lives">0</strong>Lives Left</div>
+          </div>
+          <div class="result-btns">
+            <button class="btn-primary" onclick="go('screen-difficulty')">🎮 Play Again</button>
+            <button class="btn-secondary" onclick="go('screen-menu')">🏠 Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     MODAL
+══════════════════════════════════════════ -->
+    <div id="modal-bg" class="modal-bg" onclick="closeModal()">
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+    <script>
+      "use strict";
+
+      /* ─────────────────────────────────────────
+   GAME DATA
+───────────────────────────────────────── */
+      const DATA = {
+        easy: {
+          label: "APPRENTICE",
+          pill: "🥄 Easy",
+          limit: 3,
+          timeLimit: 0,
+          questions: [
+            {
+              icon: "🥞",
+              name: "Classic Fluffy Pancakes",
+              story: "Mwahahaha! I swapped one ingredient in this pancake recipe with something TERRIBLE! Can you find it?",
+              type: "click",
+              task: "Click on the ingredient that does NOT belong in a pancake recipe!",
+              items: [
+                { t: "2 cups all-purpose flour", w: false },
+                { t: "2 tablespoons sugar", w: false },
+                { t: "1 teaspoon baking powder", w: false },
+                { t: "1 cup vinegar 🍶", w: true, fix: "1 cup milk" },
+                { t: "2 large eggs", w: false },
+                { t: "1/4 teaspoon salt", w: false },
+                { t: "2 tablespoons melted butter", w: false },
+              ],
+              explain: "<strong>Vinegar ≠ Milk!</strong> The correct ingredient is <em>milk</em>. Vinegar is acidic and would make the batter taste sour and smell awful. Pancakes need milk for moisture and a neutral, creamy flavor.",
+              pts: 100,
+            },
+            {
+              icon: "🎂",
+              name: "Rich Chocolate Cake",
+              story: "I have replaced a key ingredient in this chocolate cake! Spot it before someone bakes this disaster!",
+              type: "click",
+              task: "Which ingredient has Chef Malvora sneaked into this chocolate cake recipe?",
+              items: [
+                { t: "2 cups all-purpose flour", w: false },
+                { t: "2 cups granulated sugar", w: false },
+                { t: "3/4 cup fish sauce 🐟", w: true, fix: "3/4 cup cocoa powder" },
+                { t: "2 teaspoons baking soda", w: false },
+                { t: "1 teaspoon salt", w: false },
+                { t: "2 large eggs", w: false },
+                { t: "1 cup buttermilk", w: false },
+                { t: "1/2 cup vegetable oil", w: false },
+              ],
+              explain:
+                "<strong>Fish sauce does NOT go in chocolate cake!</strong> The correct ingredient is <em>cocoa powder</em>, which gives the cake its deep brown color and rich chocolate flavor. Fish sauce would make it taste like fish — not dessert!",
+              pts: 100,
+            },
+            {
+              icon: "🍌",
+              name: "Banana Smoothie",
+              story: "Heheheh! I added something disgusting to this innocent smoothie recipe. Spot it quickly!",
+              type: "click",
+              task: "Find the suspicious ingredient Chef Malvora added to ruin this smoothie!",
+              items: [
+                { t: "2 ripe bananas", w: false },
+                { t: "1 cup whole milk", w: false },
+                { t: "1/2 cup plain yogurt", w: false },
+                { t: "2 tablespoons mustard 🟡", w: true, fix: "2 tablespoons honey" },
+                { t: "1/2 teaspoon vanilla extract", w: false },
+                { t: "A handful of ice cubes", w: false },
+              ],
+              explain:
+                "<strong>Mustard in a smoothie?!</strong> The correct ingredient is <em>honey</em>, which adds natural sweetness to complement the banana. Mustard is a condiment with a sharp, spicy taste — it would completely ruin the smoothie's mild, creamy flavor!",
+              pts: 100,
+            },
+            {
+              icon: "🍋",
+              name: "Fresh Summer Lemonade",
+              story: "I squeezed something completely wrong into this refreshing drink! Find the bad ingredient!",
+              type: "click",
+              task: "Which ingredient will completely ruin this cold lemonade?",
+              items: [
+                { t: "4 cups cold water", w: false },
+                { t: "1 cup freshly squeezed lemon juice", w: false },
+                { t: "3/4 cup granulated sugar", w: false },
+                { t: "1/2 cup soy sauce 🫙", w: true, fix: "Ice cubes" },
+                { t: "Lemon slices for garnish", w: false },
+              ],
+              explain: "<strong>Soy sauce in lemonade?!</strong> Soy sauce is salty and savory, used in cooking, not in sweet drinks! The recipe just needs ice cubes or more cold water.",
+              pts: 100,
+            },
+            {
+              icon: "🥑",
+              name: "Authentic Mexican Guacamole",
+              story: "Avocados are sacred, but I ruined this dip with a dessert ingredient! Find it!",
+              type: "click",
+              task: "Click on the ingredient that does NOT belong in Guacamole!",
+              items: [
+                { t: "3 ripe avocados", w: false },
+                { t: "1/2 cup diced onion", w: false },
+                { t: "2 tablespoons fresh cilantro", w: false },
+                { t: "1 tablespoon lime juice", w: false },
+                { t: "1 cup whipped cream 🍦", w: true, fix: "Diced tomatoes" },
+                { t: "Salt to taste", w: false },
+              ],
+              explain: "<strong>Whipped cream does not belong in guacamole!</strong> Guacamole is a savory dip. Adding sweet, dairy whipped cream would ruin the authentic Mexican flavor. You should add diced tomatoes instead!",
+              pts: 100,
+            },
+          ],
+        },
+        medium: {
+          label: "JOURNEYMAN",
+          pill: "🔪 Medium",
+          limit: 4,
+          timeLimit: 0,
+          questions: [
+            {
+              icon: "🍝",
+              name: "Spaghetti Bolognese",
+              story: "I've scrambled the pasta instructions! Pick the grammatically correct AND culinarily accurate one!",
+              type: "choose",
+              task: "Which instruction correctly describes how to cook pasta?",
+              context: "You are making spaghetti. You need to cook the pasta. Which instruction is correct?",
+              opts: [
+                { t: "Boil the pasta in cold water for 10 minutes.", w: true },
+                { t: "Cook the pasta in boiling salted water according to package directions.", w: false },
+                { t: "Fry the pasta in hot oil until it floats to the surface.", w: true },
+                { t: "Bake the pasta in the oven with salted water for 10 minutes.", w: true },
+              ],
+              explain:
+                "<strong>Pasta is cooked in boiling salted water</strong>, never in cold water, oil, or the oven. The verb 'cook' is appropriate, and 'according to package directions' is the standard English phrasing. Grammar tip: 'according to' = following the instructions given.",
+              pts: 150,
+            },
+            {
+              icon: "🍪",
+              name: "Chocolate Chip Cookies",
+              story: "The baking temperature instructions have been corrupted! Choose the correct one to save these cookies!",
+              type: "choose",
+              task: "Which baking instruction is correct?",
+              context: "Cookie dough is ready and placed on a baking tray. What do you do next?",
+              opts: [
+                { t: "Freeze the cookies at 350°F for 12 minutes until golden.", w: true },
+                { t: "Bake the cookies at 350°F (175°C) for 10–12 minutes until golden brown.", w: false },
+                { t: "Boil the cookies in hot water for 10 minutes.", w: true },
+                { t: "Grill the cookies on high heat until they rise and expand.", w: true },
+              ],
+              explain:
+                "<strong>Cookies are BAKED in an oven</strong>, never frozen, boiled, or grilled! The correct temperature is <em>350°F (175°C)</em>. 'Until golden brown' is the visual cue English recipes use for correctly baked cookies.",
+              pts: 150,
+            },
+            {
+              icon: "🍳",
+              name: "Classic French Omelette",
+              story: "Even the omelette recipe is corrupted! Only one instruction below is truly correct!",
+              type: "choose",
+              task: "Select the correct instruction for cooking an omelette:",
+              context: "You have whisked 3 eggs with a pinch of salt and pepper. Your pan is on the stove. What next?",
+              opts: [
+                { t: "Pour the egg mixture into a cold, dry pan and wait 20 minutes.", w: true },
+                { t: "Pour the egg mixture into a hot buttered pan and cook over medium heat, tilting the pan.", w: false },
+                { t: "Place the egg mixture in a bowl and refrigerate it overnight before serving.", w: true },
+                { t: "Mix the eggs with flour and deep-fry in oil for a crispy texture.", w: true },
+              ],
+              explain:
+                "<strong>An omelette needs a HOT buttered pan over medium heat.</strong> Cold pan = eggs don't cook. Refrigerating = wrong direction entirely. Grammar tip: 'tilting the pan' is a present participle describing simultaneous action.",
+              pts: 150,
+            },
+            {
+              icon: "🍲",
+              name: "Hearty Vegetable Soup",
+              story: "The soup instructions have been replaced with nonsense! Can you find the correct one?",
+              type: "choose",
+              task: "Which instruction correctly describes adding vegetables to soup?",
+              context: "You have heated olive oil in a large pot. The onions are already softened. What do you do with the other vegetables?",
+              opts: [
+                { t: "Add the chopped vegetables to the pot and stir occasionally until they are tender.", w: false },
+                { t: "Add frozen vegetables and boil on maximum heat without stirring for 5 minutes.", w: true },
+                { t: "Serve the raw vegetables cold in a separate bowl alongside the hot soup.", w: true },
+                { t: "Deep-fry the vegetables in separate oil before mixing them into the pot.", w: true },
+              ],
+              explain: "<strong>Add chopped vegetables and stir occasionally until tender.</strong> 'Stir occasionally' prevents burning. Serving raw vegetables cold defeats the purpose of soup.",
+              pts: 150,
+            },
+            {
+              icon: "🍚",
+              name: "Classic Egg Fried Rice",
+              story: "I messed up the wok instructions! Which sentence uses the correct grammar and cooking method?",
+              type: "choose",
+              task: "Which sentence accurately describes the fried rice technique?",
+              context: "You have a hot wok with oil. You need to cook the leftover cold rice.",
+              opts: [
+                { t: "Boil the cold rice in the wok with plenty of water until it is very soft.", w: true },
+                { t: "Stir-frying the rice slowly over very low heat for one hours.", w: true },
+                { t: "Toss the cold rice in the wok and stir-fry continuously over high heat.", w: false },
+                { t: "Tossed the rice into the wok and leaves it alone without stirring.", w: true },
+              ],
+              explain:
+                "<strong>Fried rice requires 'stir-frying' over 'high heat' while tossing continuously.</strong> Grammar errors in others: 'Stir-frying... for one hours' (plural 'hours' with singular 'one'); 'Tossed... and leaves' (inconsistent verb tenses).",
+              pts: 150,
+            },
+            {
+              icon: "🥔",
+              name: "Creamy Mashed Potatoes",
+              story: "The mashing instructions are cursed! Find the only correct sentence!",
+              type: "choose",
+              task: "Select the best grammatical and culinary instruction for mashed potatoes:",
+              context: "The potatoes are boiled and drained. Now you need to mash them with dairy.",
+              opts: [
+                { t: "Mashing the potato with freezing cold milks and solid butters.", w: true },
+                { t: "Mash the potatoes while gradually adding warm milk and melted butter.", w: false },
+                { t: "Blend the potatoes in a blender on high speed until it became a liquid.", w: true },
+                { t: "Mash potatoes and adds water until they are very watery and thin.", w: true },
+              ],
+              explain:
+                "<strong>Mash potatoes with warm milk and melted butter for a creamy texture.</strong> Grammar errors: 'Mashing' (not an imperative verb); 'cold milks' ('milk' is uncountable); 'until it became' (tense mismatch); 'adds water' (subject-verb disagreement).",
+              pts: 150,
+            },
+          ],
+        },
+        hard: {
+          label: "MASTER CHEF",
+          pill: "⚔️ Hard",
+          limit: 5,
+          timeLimit: 30,
+          questions: [
+            {
+              icon: "🍕",
+              name: "Neapolitan Pizza Dough",
+              story: "The ULTIMATE trap! I hid something in this pizza dough recipe that should NEVER be in food. Find it fast!",
+              type: "click",
+              task: "⚡ FAST! Which ingredient does NOT belong in pizza dough? (Timer is running!)",
+              items: [
+                { t: "3 cups bread flour", w: false },
+                { t: "1 packet active dry yeast", w: false },
+                { t: "1 cup warm water (110°F)", w: false },
+                { t: "2 tablespoons bleach 🚨", w: true, fix: "2 tablespoons olive oil" },
+                { t: "1 teaspoon salt", w: false },
+                { t: "1 teaspoon sugar", w: false },
+              ],
+              explain: "<strong>NEVER put bleach in food!</strong> Bleach is a cleaning chemical. The correct ingredient is <em>olive oil</em>, which adds flavor and helps develop gluten.",
+              pts: 200,
+            },
+            {
+              icon: "🥗",
+              name: "Classic Caesar Salad Dressing",
+              story: "This dressing description has a cooking error AND a grammar mistake! Only one option is fully correct!",
+              type: "choose",
+              task: "Which instruction for making Caesar dressing is completely correct?",
+              context: "Ingredients ready: lemon juice, Worcestershire sauce, garlic, Parmesan cheese, olive oil, and anchovies.",
+              opts: [
+                { t: "Cook all ingredients in a frying pan over high heat until the mixture turns brown.", w: true },
+                { t: "Blend all ingredients together until the dressing is smooth and emulsified.", w: false },
+                { t: "Freeze the dressing for 2 hours before serves it immediately cold.", w: true },
+                { t: "Mix all ingredient in hot boiling water and boil it for 30 minute.", w: true },
+              ],
+              explain:
+                "<strong>Caesar dressing is blended or whisked raw — never cooked, frozen, or boiled.</strong> Grammar errors in wrong answers: 'before serves it' → 'before serving it'; 'all ingredient' → 'all ingredients'; '30 minute' → '30 minutes'.",
+              pts: 200,
+            },
+            {
+              icon: "🍚",
+              name: "Italian Creamy Risotto",
+              story: "I've described the risotto technique completely wrong in 3 out of 4 options! Find the correct method!",
+              type: "choose",
+              task: "Which description correctly explains the Italian risotto technique?",
+              context: "You have toasted Arborio rice in butter. The stock is hot and ready. How do you proceed?",
+              opts: [
+                { t: "Pour all the stock at once, cover the pot, and leave it alone for 20 minutes without touching.", w: true },
+                { t: "Cook the rice in cold stock and microwave on high for 10 minutes until fully absorbed.", w: true },
+                { t: "Add stock gradually, one ladle at a time, stirring constantly until each addition is absorbed.", w: false },
+                { t: "Stir the rice very hardly and add stock all at once to make it cooks more faster.", w: true },
+              ],
+              explain:
+                "<strong>Risotto requires gradual stock addition with constant stirring.</strong> Grammar errors in option 4: 'very hardly' → 'very vigorously'; 'make it cooks' → 'make it cook'; 'more faster' → 'faster' (double comparative is incorrect).",
+              pts: 200,
+            },
+            {
+              icon: "🍛",
+              name: "Thai Green Curry",
+              story: "Hahaha! I switched one Thai curry ingredient with something from a completely different food category!",
+              type: "click",
+              task: "Find the ingredient that absolutely does NOT belong in Thai Green Curry!",
+              items: [
+                { t: "2 tablespoons green curry paste", w: false },
+                { t: "400ml coconut milk", w: false },
+                { t: "200g chicken breast, thinly sliced", w: false },
+                { t: "1 cup strawberry jam 🍓", w: true, fix: "1 cup chicken stock" },
+                { t: "Thai basil leaves", w: false },
+                { t: "Fish sauce, to taste", w: false },
+                { t: "Kaffir lime leaves", w: false },
+                { t: "1 tablespoon palm sugar", w: false },
+              ],
+              explain: "<strong>Strawberry jam has absolutely no place in Thai curry!</strong> The sweetness would completely destroy the balance of spicy and savory notes. The correct ingredient is <em>chicken stock</em>.",
+              pts: 200,
+            },
+            {
+              icon: "🍰",
+              name: "New York Baked Cheesecake",
+              story: "The FINAL BOSS BATTLE! This cheesecake instruction has a cooking error, grammar errors, AND wrong technique. Find the only correct option!",
+              type: "choose",
+              task: "Which cheesecake baking instruction is completely correct — no errors anywhere?",
+              context: "Cheesecake batter has been poured into a springform pan. What is the correct baking method?",
+              opts: [
+                { t: "Grill the cheesecake on high heat for 20 minutes until it is complete cooked and firm.", w: true },
+                { t: "Freeze the cheesecake batter at 325°F for an hour until the center are very firm.", w: true },
+                { t: "Bake without water at 500°F for 15 minute until fully burned on top.", w: true },
+                { t: "Bake in a water bath at 325°F (160°C) for 60–70 minutes, until the center is just barely set.", w: false },
+              ],
+              explain: "<strong>Cheesecake is BAKED in a WATER BATH at LOW temperature.</strong> Grammar errors: 'complete cooked' → 'completely cooked'; 'the center are' → 'the center is'; '15 minute' → '15 minutes'.",
+              pts: 200,
+            },
+            {
+              icon: "🥩",
+              name: "Pan-Seared Ribeye Steak",
+              story: "A master chef knows how to cook a steak, but I changed the rules! Find the true instruction before time is up!",
+              type: "choose",
+              task: "Which sentence correctly describes the steak cooking process?",
+              context: "You are about to cook a thick ribeye steak in a cast-iron skillet.",
+              opts: [
+                { t: "Boiled the steak in cold water for an hour to makes it tender and juicy.", w: true },
+                { t: "Sear the steak in a smoking hot skillet for a few minutes per side, then let it rest.", w: false },
+                { t: "Sear the steak on very low heat and cut it immediately after cooking so the juice escape.", w: true },
+                { t: "Frying the steak in deep oils until the meat is completely black and crispy.", w: true },
+              ],
+              explain:
+                "<strong>Steak should be seared in a hot skillet and allowed to 'rest' before cutting.</strong> Resting keeps the juices inside. Grammar errors: 'Boiled... to makes' (past tense imperative, 'makes' after 'to'); 'Frying' (not an imperative verb).",
+              pts: 200,
+            },
+            {
+              icon: "🍣",
+              name: "Traditional Maki Sushi",
+              story: "I rolled something absolutely horrifying into this sushi recipe! Spot it before the timer runs out!",
+              type: "click",
+              task: "Find the ingredient that ruins this traditional Japanese sushi!",
+              items: [
+                { t: "2 cups sushi rice (short-grain)", w: false },
+                { t: "3 tablespoons rice vinegar", w: false },
+                { t: "Nori (seaweed) sheets", w: false },
+                { t: "Fresh sushi-grade salmon", w: false },
+                { t: "1 cup melted mozzarella cheese 🧀", w: true, fix: "Cucumber strips" },
+                { t: "Soy sauce and wasabi for dipping", w: false },
+              ],
+              explain:
+                "<strong>Melted mozzarella cheese does NOT belong inside traditional sushi!</strong> The warm, gooey cheese would destroy the delicate flavor and temperature of the fresh fish and seasoned rice. Cucumber strips or avocado are the correct traditional fillings.",
+              pts: 200,
+            },
+          ],
+        },
+      };
+
+      let state = { user: null, diff: null, qs: [], qi: 0, score: 0, hearts: 3, correct: 0, wrong: 0, timerID: null, timeLeft: 0, charPick: "aurora" };
+      const CHARS = { aurora: "👩‍🍳", rex: "👨‍🍳", luna: "🧙‍♀️" };
+
+      function store(k, v) {
+        try {
+          localStorage.setItem(k, JSON.stringify(v));
+        } catch (e) {}
+      }
+      function load(k, def) {
+        try {
+          const v = localStorage.getItem(k);
+          return v ? JSON.parse(v) : def;
+        } catch (e) {
+          return def;
+        }
+      }
+
+      let users = load("sr_users", []);
+      let lb = load("sr_lb", []);
+
+      function go(id) {
+        document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        window.scrollTo(0, 0);
+      }
+      function showForm(f) {
+        document.getElementById("form-login").style.display = f === "login" ? "" : "none";
+        document.getElementById("form-register").style.display = f === "register" ? "" : "none";
+        document.getElementById("l-err").classList.remove("show");
+        document.getElementById("r-err").classList.remove("show");
+      }
+      function pickChar(el) {
+        document.querySelectorAll(".char-opt").forEach((c) => c.classList.remove("active"));
+        el.classList.add("active");
+        state.charPick = el.dataset.char;
+      }
+      function authErr(id, msg) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.classList.add("show");
+      }
+
+      function doLogin() {
+        const u = document.getElementById("l-user").value.trim();
+        const p = document.getElementById("l-pass").value;
+        if (!u || !p) {
+          authErr("l-err", "Please fill in all fields!");
+          return;
+        }
+        const found = users.find((x) => x.u === u && x.p === p);
+        if (!found) {
+          authErr("l-err", "Incorrect username or password!");
+          return;
+        }
+        loginOK(found);
+      }
+      function doRegister() {
+        const u = document.getElementById("r-user").value.trim();
+        const p = document.getElementById("r-pass").value;
+        if (!u || !p) {
+          authErr("r-err", "Please fill in all fields!");
+          return;
+        }
+        if (u.length < 3) {
+          authErr("r-err", "Username must be at least 3 characters!");
+          return;
+        }
+        if (p.length < 4) {
+          authErr("r-err", "Password must be at least 4 characters!");
+          return;
+        }
+        if (users.find((x) => x.u === u)) {
+          authErr("r-err", "Username already taken — choose another!");
+          return;
+        }
+        const newUser = { u, p, c: state.charPick, ts: 0, gp: 0 };
+        users.push(newUser);
+        store("sr_users", users);
+        loginOK(newUser);
+      }
+      function playAsGuest() {
+        loginOK({ u: "Guest", c: "aurora", ts: 0, gp: 0, guest: true });
+      }
+      function loginOK(user) {
+        state.user = user;
+        document.getElementById("m-avatar").textContent = CHARS[user.c] || "👩‍🍳";
+        document.getElementById("m-name").textContent = user.u;
+        document.getElementById("m-score").textContent = user.ts || 0;
+        go("screen-menu");
+      }
+      function doLogout() {
+        state.user = null;
+        go("screen-login");
+        showForm("login");
+      }
+
+      function shuffleArray(array) {
+        let newArray = [...array];
+        for (let i = newArray.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+        }
+        return newArray;
+      }
+
+      function startGame(diff) {
+        state.diff = diff;
+        const limit = DATA[diff].limit || DATA[diff].questions.length;
+        state.qs = shuffleArray(DATA[diff].questions).slice(0, limit);
+        state.qi = 0;
+        state.score = 0;
+        state.hearts = 3;
+        state.correct = 0;
+        state.wrong = 0;
+        go("screen-game");
+        renderQ();
+      }
+
+      function retryGame() {
+        startGame(state.diff);
+      }
+
+      /* FUNGSI KELUAR (QUIT) YANG BARU */
+      function quitGame() {
+        showModal("quit"); // Memanggil modal custom kita, bukan bawaan browser
+      }
+
+      function confirmQuit() {
+        closeModal();
+        stopTimer();
+        go("screen-menu");
+      }
+
+      function renderQ() {
+        const d = DATA[state.diff];
+        const q = state.qs[state.qi];
+        stopTimer();
+        document.getElementById("hud-stage").textContent = d.label;
+        document.getElementById("hud-qnum").textContent = state.qi + 1;
+        document.getElementById("hud-qtotal").textContent = state.qs.length;
+        refreshHUD();
+        document.getElementById("rec-icon").textContent = q.icon;
+        document.getElementById("rec-name").textContent = q.name;
+        document.getElementById("rec-diff").textContent = d.pill;
+        document.getElementById("story-words").textContent = q.story;
+        const fb = document.getElementById("fb-wrap");
+        fb.style.display = "none";
+        fb.className = "feedback-wrap";
+        const body = document.getElementById("q-body");
+        if (q.type === "click") body.innerHTML = buildClick(q);
+        else body.innerHTML = buildChoose(q);
+        const tw = document.getElementById("timer-wrap");
+        if (d.timeLimit > 0) {
+          tw.style.display = "flex";
+          startTimer(d.timeLimit);
+        } else {
+          tw.style.display = "none";
+        }
+      }
+
+      function buildClick(q) {
+        const bullets = ["🥕", "🧅", "🍅", "🧄", "🌿", "🫙", "🧂", "🍋", "🧈", "🥚", "🫒", "🌾"];
+        return `<div class="q-task">🎯 <strong>Task:</strong> ${q.task}</div><div class="ing-grid">
+      ${q.items.map((item, i) => `<div class="ing-item" onclick="answerClick(this,${item.w},${i})" data-w="${item.w}"><span class="ing-bullet">${bullets[i % bullets.length]}</span><span>${item.t}</span></div>`).join("")}</div>`;
+      }
+
+      function buildChoose(q) {
+        const ctx = q.context ? `<div class="q-context">📋 ${q.context}</div>` : "";
+        return `<div class="q-task">🎯 <strong>Task:</strong> ${q.task}</div>${ctx}<div class="opts-list">
+      ${q.opts.map((opt, i) => `<div class="opt-item" onclick="answerChoose(this,${opt.w},${i})" data-w="${opt.w}"><span class="opt-letter">${String.fromCharCode(65 + i)}</span><span>${opt.t}</span></div>`).join("")}</div>`;
+      }
+
+      function lockItems(sel) {
+        document.querySelectorAll(sel).forEach((el) => (el.style.pointerEvents = "none"));
+      }
+
+      function answerClick(el, isWrong, idx) {
+        if (document.getElementById("fb-wrap").style.display !== "none") return;
+        lockItems(".ing-item");
+        const q = state.qs[state.qi];
+        if (isWrong) {
+          el.classList.add("is-correct");
+          showFeedback(true, q.explain, q.pts, el);
+        } else {
+          el.classList.add("is-plain-wrong");
+          document.querySelectorAll(".ing-item").forEach((e) => {
+            if (e.dataset.w === "true") e.classList.add("is-reveal");
+          });
+          showFeedback(false, q.explain, 0, el);
+        }
+      }
+
+      function answerChoose(el, isWrong, idx) {
+        if (document.getElementById("fb-wrap").style.display !== "none") return;
+        lockItems(".opt-item");
+        const q = state.qs[state.qi];
+        if (!isWrong) {
+          el.classList.add("is-correct");
+          showFeedback(true, q.explain, q.pts, el);
+        } else {
+          el.classList.add("is-wrong");
+          document.querySelectorAll(".opt-item").forEach((e, i) => {
+            if (e.dataset.w === "false") e.classList.add("is-reveal");
+          });
+          showFeedback(false, q.explain, 0, el);
+        }
+      }
+
+      function showFeedback(ok, explain, pts, originEl) {
+        stopTimer();
+        if (ok) {
+          playSound("correct");
+          state.score += pts;
+          state.correct++;
+          spawnScorePopup(pts, originEl);
+        } else {
+          playSound("wrong");
+          triggerShake();
+          state.hearts--;
+          state.wrong++;
+        }
+        refreshHUD();
+        const isLast = state.qi >= state.qs.length - 1;
+        const dead = state.hearts <= 0;
+        let nextLabel, nextFn;
+        if (dead) {
+          nextLabel = "💀 See Results";
+          nextFn = "endGame(false)";
+        } else if (isLast) {
+          nextLabel = "🏆 Claim Victory!";
+          nextFn = "endGame(true)";
+        } else {
+          nextLabel = "Next Challenge →";
+          nextFn = "nextQ()";
+        }
+        const fb = document.getElementById("fb-wrap");
+        fb.className = "feedback-wrap " + (ok ? "correct" : "wrong");
+        fb.innerHTML = `<div class="fb-top"><span class="fb-icon">${ok ? "✅" : "❌"}</span><span class="fb-title">${ok ? "Correct! +" + pts + " pts" : "Wrong! ❤️ " + state.hearts + " lives left"}</span></div><div class="fb-explain">💡 <strong>Explanation:</strong> ${explain}</div><button class="btn-next" onclick="${nextFn}">${nextLabel}</button>`;
+        fb.style.display = "flex";
+        fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function nextQ() {
+        state.qi++;
+        if (state.qi >= state.qs.length) {
+          endGame(true);
+          return;
+        }
+        renderQ();
+      }
+
+      function startTimer(sec) {
+        state.timeLeft = sec;
+        const fill = document.getElementById("timer-fill");
+        const num = document.getElementById("timer-num");
+        fill.style.width = "100%";
+        fill.className = "timer-fill";
+        num.textContent = sec;
+        state.timerID = setInterval(() => {
+          state.timeLeft--;
+          const pct = (state.timeLeft / sec) * 100;
+          fill.style.width = pct + "%";
+          num.textContent = state.timeLeft;
+          if (state.timeLeft <= 10 && state.timeLeft > 0) {
+            fill.classList.add("danger");
+            playSound("tick");
+          }
+          if (state.timeLeft <= 0) {
+            stopTimer();
+            playSound("wrong");
+            triggerShake();
+            lockItems(".ing-item");
+            lockItems(".opt-item");
+            const q = state.qs[state.qi];
+            if (q.type === "click") {
+              document.querySelectorAll(".ing-item").forEach((e) => {
+                if (e.dataset.w === "true") e.classList.add("is-reveal");
+              });
+            } else {
+              document.querySelectorAll(".opt-item").forEach((e) => {
+                if (e.dataset.w === "false") e.classList.add("is-reveal");
+              });
+            }
+            state.hearts--;
+            state.wrong++;
+            refreshHUD();
+            const dead = state.hearts <= 0;
+            const isLast = state.qi >= state.qs.length - 1;
+            let nextLabel = dead ? "💀 See Results" : isLast ? "🏆 Claim Victory!" : "Next Challenge →";
+            let nextFn = dead ? "endGame(false)" : isLast ? "endGame(true)" : "nextQ()";
+            const fb = document.getElementById("fb-wrap");
+            fb.className = "feedback-wrap wrong";
+            fb.innerHTML = `<div class="fb-top"><span class="fb-icon">⏰</span><span class="fb-title">Time's up! ❤️ ${state.hearts} lives left</span></div><div class="fb-explain">💡 <strong>Explanation:</strong> ${q.explain}</div><button class="btn-next" onclick="${nextFn}">${nextLabel}</button>`;
+            fb.style.display = "flex";
+          }
+        }, 1000);
+      }
+      function stopTimer() {
+        if (state.timerID) {
+          clearInterval(state.timerID);
+          state.timerID = null;
+        }
+      }
+
+      const HEARTS = ["💔💔💔", "💔💔❤️", "💔❤️❤️", "❤️❤️❤️"];
+      function refreshHUD() {
+        document.getElementById("hud-hearts").textContent = HEARTS[Math.max(0, state.hearts)];
+        document.getElementById("hud-score").textContent = state.score;
+      }
+
+      function spawnScorePopup(pts, el) {
+        const popup = document.createElement("div");
+        popup.className = "score-popup";
+        popup.textContent = "+" + pts;
+        const rect = el ? el.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2 };
+        popup.style.left = rect.left + rect.width / 2 - 30 + "px";
+        popup.style.top = rect.top + window.scrollY - 20 + "px";
+        document.body.appendChild(popup);
+        setTimeout(() => popup.remove(), 1300);
+      }
+
+      function endGame(won) {
+        stopTimer();
+        const total = state.qs.reduce((s, q) => s + q.pts, 0);
+        const pct = total > 0 ? state.score / total : 0;
+        const perfect = state.hearts === 3;
+        if (won) {
+          playSound("victory");
+          let stars = "⭐";
+          if (pct >= 0.85) stars = "⭐⭐⭐";
+          else if (pct >= 0.5) stars = "⭐⭐";
+          let icon = "🏆",
+            title = "Recipes Saved!",
+            msg = "You defeated Chef Malvora's evil corruption!";
+          if (perfect) {
+            icon = "👑";
+            title = "FLAWLESS VICTORY!";
+            msg = "Perfectly executed! The kingdom is saved!";
+          } else if (state.hearts === 2) {
+            msg = "Well done, Chef! The recipes are safe once more!";
+          } else {
+            msg = "Barely made it — but the kingdom is saved!";
+          }
+          document.getElementById("v-icon").textContent = icon;
+          document.getElementById("v-title").textContent = title;
+          document.getElementById("v-msg").textContent = msg;
+          document.getElementById("v-stars").textContent = stars;
+          document.getElementById("v-score").textContent = state.score;
+          document.getElementById("v-correct").textContent = state.correct;
+          document.getElementById("v-perfect").textContent = perfect ? "✓" : "✗";
+          document.getElementById("v-lives").textContent = state.hearts;
+          if (state.user && !state.user.guest) {
+            state.user.ts = (state.user.ts || 0) + state.score;
+            state.user.gp = (state.user.gp || 0) + 1;
+            const idx = users.findIndex((x) => x.u === state.user.u);
+            if (idx !== -1) {
+              users[idx] = state.user;
+              store("sr_users", users);
+            }
+            document.getElementById("m-score").textContent = state.user.ts;
+            updateLB();
+          }
+          go("screen-victory");
+        } else {
+          playSound("gameover");
+          document.getElementById("go-score").textContent = state.score;
+          document.getElementById("go-correct").textContent = state.correct;
+          document.getElementById("go-wrong").textContent = state.wrong;
+          go("screen-gameover");
+        }
+      }
+
+      function updateLB() {
+        const u = state.user;
+        const idx = lb.findIndex((e) => e.u === u.u);
+        const entry = { u: u.u, c: u.c, ts: u.ts, gp: u.gp };
+        if (idx !== -1) lb[idx] = entry;
+        else lb.push(entry);
+        lb.sort((a, b) => b.ts - a.ts);
+        store("sr_lb", lb);
+      }
+
+      function showModal(type) {
+        const body = document.getElementById("modal-body");
+        if (type === "howtoplay") {
+          body.innerHTML = `<h2>📖 How to Play</h2><p style="color:var(--muted);font-size:.9rem;margin-bottom:14px;font-style:italic">Chef Malvora has corrupted every recipe in the Culinary Kingdom with wrong ingredients and grammar errors! Use your English skills to spot and fix them.</p>
+      <div class="htp-section"><h3>🥄 Easy — Apprentice</h3><p>A recipe is shown with its ingredients. One ingredient has been secretly replaced with something wrong. Tap/click on the suspicious ingredient to remove Malvora's curse!</p></div>
+      <div class="htp-section"><h3>🔪 Medium — Journeyman</h3><p>Corrupted recipe instructions are presented. Read all four options carefully and choose the one that is grammatically correct AND uses the right cooking technique.</p></div>
+      <div class="htp-section"><h3>⚔️ Hard — Master Chef</h3><p>Mixed challenges (both ingredient-finding AND instruction-correcting) with a 30-second timer per question. Stay sharp and trust your English knowledge!</p></div>
+      <div class="htp-section"><h3>❤️ Lives System</h3><p>You start each game with 3 hearts. Each wrong answer costs one heart. Lose all three and the recipe is permanently ruined — try again!</p></div>
+      <div class="htp-section"><h3>⭐ Rating System</h3><p>⭐ = Cleared &nbsp;|&nbsp; ⭐⭐ = Good (50%+) &nbsp;|&nbsp; ⭐⭐⭐ = Excellent (85%+). Earn 👑 by completing with ALL 3 hearts intact!</p></div>`;
+        } else if (type === "quit") {
+          // Tampilan khusus untuk konfirmasi keluar
+          body.innerHTML = `
+          <div style="text-align: center;">
+            <span style="font-size: 3rem; display: block; margin-bottom: 10px;">🚪</span>
+            <h2>Abandon Kitchen?</h2>
+            <p style="color:var(--muted);font-size:0.95rem;margin-bottom:24px;line-height:1.6">
+              Are you sure you want to leave the game?<br>
+              <strong style="color:var(--rose)">All your current progress will be lost!</strong>
+            </p>
+            <div style="display: flex; gap: 15px; justify-content: center;">
+              <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+              <button class="btn-primary" style="background: linear-gradient(135deg, var(--rose), #991b1b); box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);" onclick="confirmQuit()">Yes, Quit</button>
+            </div>
+          </div>
+        `;
+        }
+        // Ini adalah blok untuk leaderboard yang sudah ada sebelumnya
+        else {
+          const rows = lb
+            .slice(0, 10)
+            .map((e, i) => {
+              const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1 + ".";
+              const me = state.user && e.u === state.user.u ? ' class="me"' : "";
+              return `<tr${me}><td>${medal}</td><td>${CHARS[e.c] || "👩‍🍳"} ${e.u}</td><td><strong>${e.ts}</strong></td><td>${e.gp}</td></tr>`;
+            })
+            .join("");
+          body.innerHTML = `<h2>🏆 Hall of Fame</h2>${lb.length === 0 ? '<div class="lb-empty">No scores yet! Complete a game to be the first on the board!</div>' : `<table class="lb-table"><thead><tr><th>RANK</th><th>CHEF</th><th>TOTAL SCORE</th><th>GAMES</th></tr></thead><tbody>${rows}</tbody></table>`}`;
+        }
+        document.getElementById("modal-bg").classList.add("open");
+      }
+      function closeModal() {
+        document.getElementById("modal-bg").classList.remove("open");
+      }
+
+      (function spawnParticles() {
+        const emojis = ["✨", "⭐", "🌟", "💫", "🍳", "🧪", "⚗️", "🔮", "🌿", "🫙"];
+        const c = document.getElementById("particles");
+        for (let i = 0; i < 18; i++) {
+          const p = document.createElement("div");
+          p.className = "particle";
+          p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          p.style.left = Math.random() * 100 + "vw";
+          p.style.animationDelay = Math.random() * 14 + "s";
+          p.style.animationDuration = 9 + Math.random() * 12 + "s";
+          p.style.fontSize = 8 + Math.random() * 14 + "px";
+          p.style.opacity = 0;
+          c.appendChild(p);
+        }
+      })();
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+        if (e.key === "Enter") {
+          const ls = document.getElementById("screen-login");
+          if (!ls.classList.contains("active")) return;
+          const lf = document.getElementById("form-login");
+          if (lf.style.display !== "none") doLogin();
+          else doRegister();
+        }
+      });
+
+      let audioCtx = null;
+      function playSound(type) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+          if (type === "correct") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(800, now);
+            osc.frequency.exponentialRampToValueAtTime(1200, now + 0.1);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          } else if (type === "wrong") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(100, now + 0.2);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          } else if (type === "tick") {
+            osc.type = "square";
+            osc.frequency.setValueAtTime(400, now);
+            gain.gain.setValueAtTime(0.02, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.start(now);
+            osc.stop(now + 0.05);
+          } else if (type === "click") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(600, now);
+            osc.frequency.exponentialRampToValueAtTime(300, now + 0.05);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+            osc.start(now);
+            osc.stop(now + 0.05);
+          } else if (type === "victory") {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, i) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = "triangle";
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              const startTime = now + i * 0.12;
+              const duration = i === notes.length - 1 ? 0.8 : 0.12;
+              o.frequency.setValueAtTime(freq, startTime);
+              g.gain.setValueAtTime(0.1, startTime);
+              g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+              o.start(startTime);
+              o.stop(startTime + duration);
+            });
+          } else if (type === "gameover") {
+            const notes = [300, 250, 200, 150];
+            notes.forEach((freq, i) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = "sawtooth";
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              const startTime = now + i * 0.25;
+              const duration = i === notes.length - 1 ? 1.0 : 0.25;
+              o.frequency.setValueAtTime(freq, startTime);
+              g.gain.setValueAtTime(0.1, startTime);
+              g.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+              o.start(startTime);
+              o.stop(startTime + duration);
+            });
+          }
+        } catch (e) {
+          console.log("Audio error:", e);
+        }
+      }
+      function triggerShake() {
+        const gameScreen = document.getElementById("screen-game");
+        if (gameScreen) {
+          gameScreen.classList.add("shake-effect");
+          setTimeout(() => gameScreen.classList.remove("shake-effect"), 400);
+        }
+      }
+      document.addEventListener("click", (e) => {
+        const isUIElement = e.target.closest("button, a, .char-opt, .diff-card");
+        const isAnswerCard = e.target.closest(".ing-item, .opt-item");
+        if (isUIElement && !isAnswerCard) {
+          playSound("click");
+        }
+      });
+    </script>
+  </body>
+</html>
